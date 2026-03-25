@@ -8,6 +8,9 @@
   "permissions": [
     "core:default",
     "process:default",
-    "shell:default"
+    "shell:default",
+    "sql:allow-execute",
+    "sql:allow-select",
+    "sql:allow-load"
   ]
 }

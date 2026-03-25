@@ -1,27 +1,57 @@
-import env from '@/config/env'
-import BuiltWith from '@/features/built-with'
-import GithubStarButton from '@/features/github-star-button'
+import { Button } from '@/components/ui/button'
+import { ModelosTable } from '@/features/modelos/components/ModelosTable'
+import { useModelos } from '@/features/modelos/hooks/useModelos'
+import { FilePlus, Settings } from 'lucide-react'
+import { useNavigate } from 'react-router'
 
 export function HomePage() {
+    const navigate = useNavigate()
+    const { modelos, loading, remove } = useModelos()
+
     return (
-        <div className="flex h-screen">
-            <div className="m-auto text-center space-y-3">
-                <div className="space-y-3">
-                    <BuiltWith />
-                    <h1 className="text-3xl items-center">
-                        Welcome to Tauri React template!
-                    </h1>
-                    <p>
-                        This template is a starting point for building Tauri
-                        apps with Vite, React, and Tailwind CSS.
-                    </p>
-                    <p>Env variable: {env.API_URL}</p>
+        <div className="bg-background">
+            {/* Header */}
+            <header className="border-b px-6 py-4">
+                <div className="mx-auto flex max-w-4xl items-center justify-between">
+                    <div>
+                        <h1 className="text-xl font-semibold tracking-tight">
+                            Modelo 130
+                        </h1>
+                        <p className="text-muted-foreground text-xs">
+                            Pago fraccionado IRPF — Estimación Directa
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate('/settings')}
+                        >
+                            <Settings className="mr-1.5 h-4 w-4" />
+                            Configuración
+                        </Button>
+                        <Button size="sm" onClick={() => navigate('/form/new')}>
+                            <FilePlus className="mr-1.5 h-4 w-4" />
+                            Nuevo modelo
+                        </Button>
+                    </div>
                 </div>
-                <GithubStarButton />
-            </div>
+            </header>
+
+            {/* Main */}
+            <main className="mx-auto max-w-4xl px-6 py-8">
+                {loading ? (
+                    <div className="flex items-center justify-center py-16">
+                        <span className="text-muted-foreground text-sm">
+                            Cargando…
+                        </span>
+                    </div>
+                ) : (
+                    <ModelosTable modelos={modelos} onDelete={remove} />
+                )}
+            </main>
         </div>
     )
 }
 
-// Necessary for react router to lazy load.
 export const Component = HomePage

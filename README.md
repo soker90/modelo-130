@@ -1,107 +1,132 @@
-# Tauri: An Ultimate Project Template
+# Modelo 130 — Pago fraccionado IRPF
 
-[![NPM Version](https://img.shields.io/npm/v/create-tauri-react)](https://www.npmjs.com/package/create-tauri-react)
-[![NPM Downloads](https://img.shields.io/npm/dm/create-tauri-react)](https://www.npmjs.com/package/create-tauri-react)
+Aplicación de escritorio para cumplimentar y gestionar el **Modelo 130** de la AEAT (pago fraccionado trimestral del IRPF en régimen de Estimación Directa, normal o simplificada).
 
-This template should help get you started developing with [Tauri](https://tauri.app), [React](https://reactjs.org), [Typescript](https://typescriptlang.org) and [Tailwind CSS](https://tailwindcss.com) (w/ [shadcn/ui](https://ui.shadcn.com/)) in [Vite](https://vitejs.dev).
+## Características
 
-The architecture is based on practices suggested by [@alan2207](https://github.com/alan2207) in his [bulletproof-react](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md).
+- Gestión de múltiples declaraciones por año y trimestre (1T, 2T, 3T, 4T)
+- Cálculo automático de todas las casillas derivadas (03, 04, 05, 07, 09, 11, 12, 14, 17, 19)
+- La **casilla 05** se calcula automáticamente a partir de los trimestres anteriores del mismo ejercicio guardados en la base de datos
+- Las **casillas 15 y 16** se habilitan solo cuando la casilla 14 es positiva
+- Avisos de incompatibilidad para la deducción por vivienda habitual (casilla 16)
+- Soporte de declaraciones **complementarias** (casilla 18 + número de justificante)
+- Indicador del tipo de declaración: A ingresar / A deducir / Negativa / Complementaria
+- Configuración de datos del declarante (NIF, nombre, domicilio fiscal)
+- Base de datos local SQLite — sin servidor, sin internet
+- Impresión / exportación a PDF mediante el sistema operativo
 
-In addition, this template configures [ESLint](https://eslint.org/), [Prettier](https://prettier.io/), [Husky](https://typicode.github.io/husky/) and [Lint-staged](https://github.com/lint-staged/lint-staged) for pre-commits.
+## Estructura del formulario
 
-![Demo Screenshot](./assets/demo.png)
+### Cabecera
 
-## Getting Started
+NIF · Apellidos y nombre · Ejercicio · Período
 
-### Basics
+### Apartado I — Actividades económicas en Estimación Directa (NO agrícolas)
 
-Ensure that you have the [Tauri prerequisites](https://tauri.app/v1/guides/getting-started/prerequisites) installed.
+Importes **acumulados** desde el 1 de enero hasta el fin del trimestre.
 
-#### Create a new project
+| Casilla | Descripción                                                  | Tipo      |
+| ------- | ------------------------------------------------------------ | --------- |
+| 01      | Ingresos íntegros fiscalmente computables                    | Manual    |
+| 02      | Gastos fiscalmente deducibles + amortizaciones + provisiones | Manual    |
+| 03      | Rendimiento neto (01 − 02)                                   | Calculada |
+| 04      | 20% de 03 si positivo (8% en Ceuta/Melilla)                  | Calculada |
+| 05      | Pagos fraccionados de trimestres anteriores del mismo año    | Auto (BD) |
+| 06      | Retenciones e ingresos a cuenta acumulados                   | Manual    |
+| 07      | Resultado (04 − 05 − 06)                                     | Calculada |
+
+### Apartado II — Actividades agrícolas, ganaderas, forestales y pesqueras en ED
+
+Importes correspondientes **únicamente al trimestre** declarado.
+
+| Casilla | Descripción                                   | Tipo      |
+| ------- | --------------------------------------------- | --------- |
+| 08      | Ingresos del trimestre                        | Manual    |
+| 09      | 2% de 08 (0,8% en Ceuta/Melilla)              | Calculada |
+| 10      | Retenciones e ingresos a cuenta del trimestre | Manual    |
+| 11      | Resultado (09 − 10)                           | Calculada |
+
+### Apartado III — Total liquidación
+
+| Casilla | Descripción                                                        | Tipo      |
+| ------- | ------------------------------------------------------------------ | --------- |
+| 12      | Suma de resultados (07 + 11), mínimo 0                             | Calculada |
+| 13      | Minoración por RN año anterior                                     | Manual    |
+| 14      | Resultado (12 − 13)                                                | Calculada |
+| 15      | Resultados negativos de trimestres anteriores (solo si 14 > 0)     | Manual    |
+| 16      | Deducción vivienda habitual, límite 660,14 €/trim (solo si 14 > 0) | Manual    |
+| 17      | Resultado (14 − 15 − 16)                                           | Calculada |
+| 18      | Resultado declaraciones previas (solo complementaria)              | Manual    |
+| 19      | **Resultado final** (17 − 18)                                      | Calculada |
+
+## Instalación
+
+### Linux (binario suelto)
+
+Descarga `modelo-130-linux-x86_64` desde la [página de releases](https://github.com/soker90/modelo-130/releases), dale permisos de ejecución y ejecútalo:
 
 ```bash
-npx create-tauri-react@latest
+chmod +x modelo-130-linux-x86_64
+./modelo-130-linux-x86_64
 ```
 
-## What's included
+#### Dependencias en Arch Linux
 
-### Core
-
-A basic Tauri setup with Vite, React, Typescript.
-
-#### Tailwind CSS
-
-A basic Tailwind CSS setup. Includes a `components.json` for Shadcn UI components.
-
-### Dev Tools
-
-#### Eslint 9
-
-A new Eslint 9 setup with flat config. This will help you to keep your code clean and consistent.
-
-#### Prettier
-
-A basic Prettier setup to keep your code formatted.
-
-#### Husky + Lint-staged
-
-Pre-commit hooks to run Eslint and Prettier on staged files.
-
-## How to use?
-
-Once again, the architecture of the template is based on practices proposed by [@alan2207](https://github.com/alan2207) in his [bulletproof-react](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md).
-
-```
-src
-|
-+-- app               # application layer containing:
-|   |                 # this folder might differ based on the meta framework used
-|   +-- routes        # application routes / can also be pages
-|   +-- app.tsx       # main application component
-|   +-- provider.tsx  # application provider that wraps the entire application with different global providers - this might also differ based on meta framework used
-|   +-- router.tsx    # application router configuration
-+-- assets            # assets folder can contain all the static files such as images, fonts, etc.
-|
-+-- components        # shared components used across the entire application
-|
-+-- config            # global configurations, exported env variables etc.
-|
-+-- features          # feature based modules
-|
-+-- hooks             # shared hooks used across the entire application
-|
-+-- lib               # reusable libraries preconfigured for the application
-|
-+-- stores            # global state stores
-|
-+-- testing           # test utilities and mocks
-|
-+-- types             # shared types used across the application
-|
-+-- utils             # shared utility functions
+```bash
+sudo pacman -S webkit2gtk-4.1 gtk3 libsoup3 sqlite gstreamer \
+  libwebp libjxl libavif enchant libsecret hyphen \
+  libmanette glycin tinysparql
 ```
 
-```
-src/features/awesome-feature
-|
-+-- api         # exported API request declarations and api hooks related to a specific feature
-|
-+-- assets      # assets folder can contain all the static files for a specific feature
-|
-+-- components  # components scoped to a specific feature
-|
-+-- hooks       # hooks scoped to a specific feature
-|
-+-- stores      # state stores for a specific feature
-|
-+-- types       # typescript types used within the feature
-|
-+-- utils       # utility functions for a specific feature
+#### Dependencias en Ubuntu/Debian
+
+```bash
+sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libsoup-3.0-0 \
+  libsqlite3-0 libgstreamer1.0-0 libwebp7 libenchant-2-2 \
+  libsecret-1-0
 ```
 
-So, simply put:
+## Desarrollo
 
-- Define your app's routes in `src/app/router.tsx` and `src/app/routes/*` with minimal business logic.
-- The pages from the routes should be using `src/features` to build up functionality on the page.
-- The features should be using components from `src/components`, which are pure ui components (like [Shadcn UI](https://ui.shadcn.com/)) or layouts.
-- For an extended template, you can look up [`@MrLightful/powersync-tauri`](https://github.com/MrLightful/powersync-tauri), which also defines `src/config` and `src/hooks` examples.
+### Requisitos
+
+- [Rust](https://rustup.rs/) (edición 2021)
+- [Node.js](https://nodejs.org/) 20+
+- [pnpm](https://pnpm.io/)
+- Dependencias de sistema para Tauri: ver [prerequisitos oficiales](https://tauri.app/start/prerequisites/)
+
+### Instalación
+
+```bash
+pnpm install
+```
+
+### Modo desarrollo
+
+```bash
+pnpm tauri dev
+```
+
+### Build de producción
+
+```bash
+pnpm tauri build
+```
+
+El binario se genera en `src-tauri/target/release/modelo-130`.
+
+## Stack tecnológico
+
+| Capa          | Tecnología                                                                     |
+| ------------- | ------------------------------------------------------------------------------ |
+| Shell nativa  | [Tauri 2](https://tauri.app) + Rust                                            |
+| Frontend      | [React 19](https://react.dev) + TypeScript                                     |
+| Estilos       | [Tailwind CSS 4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) |
+| Formularios   | [react-hook-form 7](https://react-hook-form.com) + [Zod 4](https://zod.dev)    |
+| Enrutado      | [React Router 7](https://reactrouter.com)                                      |
+| Base de datos | SQLite vía [tauri-plugin-sql](https://github.com/tauri-apps/tauri-plugin-sql)  |
+| Build         | [Vite 7](https://vitejs.dev)                                                   |
+
+## Licencia
+
+MIT
